@@ -1,0 +1,110 @@
+// Gurukripa Hostel — enquiries captured by the website chat and callback form.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum LeadSource {
+  CHAT
+  CALLBACK_FORM
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  VISIT_BOOKED
+  ADMITTED
+  CLOSED
+}
+
+/// One visitor conversation. Identified by an httpOnly cookie, never by client input.
+model ChatSession {
+  id           String        @id @default(cuid())
+  /// SHA-256 of IP + salt. Raw IPs are never stored.
+  ipHash       String
+  userAgent    String?
+  /// Page the visitor was on when they first wrote.
+  landingPath  String?
+  messageCount Int           @default(0)
+  /// Set after repeated injection attempts; the session can no longer reach the model.
+  blocked      Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  messages     ChatMessage[]
+  lead         Lead?
+
+  @@index([ipHash, createdAt])
+  @@index([createdAt])
+}
+
+/// Every message, both sides — the full record of what visitors asked.
+model ChatMessage {
+  id             String      @id @default(cuid())
+  sessionId      String
+  session        ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role           MessageRole
+  content        String
+  /// True when the guard stopped this message from reaching the model.
+  flagged        Boolean     @default(false)
+  flagReason     String?
+  /// Prompt-guard probability that the message is an injection attempt (0–1).
+  injectionScore Float?
+  model          String?
+  latencyMs      Int?
+  createdAt      DateTime    @default(now())
+
+  @@index([sessionId, createdAt])
+}
+
+/// What we know about a prospective resident. Built up across the conversation.
+model Lead {
+  id            String      @id @default(cuid())
+  sessionId     String?     @unique
+  session       ChatSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  source        LeadSource
+  status        LeadStatus  @default(NEW)
+  name          String?
+  /// Normalised to +91XXXXXXXXXX where possible.
+  phone         String?
+  email         String?
+  /// "student" | "parent" | "guardian" | "other"
+  askingAs      String?
+  /// "girls" | "boys"
+  studentGender String?
+  /// Residence slugs from lib/hostels.ts
+  residences    String[]
+  /// "single" | "double" | "triple"
+  roomType      String?
+  /// Coaching institute / exam, e.g. "Allen · JEE"
+  coaching      String?
+  moveIn        String?
+  /// One-line summary of what they want, kept current by the extractor.
+  summary       String?
+  /// Free text from the callback form.
+  note          String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([createdAt])
+  @@index([phone])
+  @@index([status])
+}
+
+/// Fixed-window counters shared by every server instance.
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime @db.Timestamptz(3)
+
+  @@index([windowStart])
+}

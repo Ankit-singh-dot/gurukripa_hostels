@@ -9,6 +9,7 @@ import { RoomSelector } from "@/components/room-selector";
 import { HoverRevealList } from "@/components/hover-reveal-list";
 import { MaskedWord } from "@/components/masked-word";
 import { genderLabel, hostels } from "@/lib/hostels";
+import { care, included, life, mess } from "@/lib/home-content";
 
 function Shot({
   src,
@@ -67,75 +68,6 @@ function SectionHead({ n, label, children }: { n: string; label: string; childre
     </div>
   );
 }
-
-const mess = [
-  { src: "/photos/h1/02.jpg", title: "The dining hall", where: "Girls' Residency" },
-  { src: "/photos/h6/30.jpg", title: "Our own kitchen", where: "Khalsa Residency" },
-  { src: "/photos/h4/06.jpg", title: "Bright & clean", where: "Parijat" },
-  { src: "/photos/h5/03.jpg", title: "Served hot", where: "Krishna Kunj" },
-  { src: "/photos/h6/02.jpg", title: "Room for everyone", where: "Khalsa Residency" },
-];
-
-const life = [
-  {
-    src: "/photos/h7/03.jpg",
-    title: "The rooftop garden",
-    text: "Cane chairs, hand-painted rangoli and more plants than anyone has counted.",
-    aspect: "aspect-[4/5]",
-  },
-  {
-    src: "/photos/h4/10.jpg",
-    title: "In-house libraries",
-    text: "Partitioned cubicles and long quiet hours, away from a shared room.",
-    aspect: "aspect-[4/3]",
-  },
-  {
-    src: "/photos/h1/10.jpg",
-    title: "A desk by the window",
-    text: "Every seat comes with its own desk, chair and shelf — daylight included.",
-    aspect: "aspect-square",
-  },
-];
-
-const included = [
-  "Bed with mattress & linen",
-  "Personal study desk and chair",
-  "Wardrobe and shelving",
-  "Fan & lighting; AC at select residences",
-];
-
-const care = [
-  {
-    title: "Biometric entry",
-    text: "In-and-out times are logged, so the warden always knows who is home.",
-    src: "/photos/h5/02.jpg",
-  },
-  {
-    title: "Staffed front desk",
-    text: "A warden's office on the ground floor, open through the day.",
-    src: "/photos/h6/24.jpg",
-  },
-  {
-    title: "Lifts & wide stairwells",
-    text: "In our taller buildings — no hauling suitcases up six floors.",
-    src: "/photos/h6/28.jpg",
-  },
-  {
-    title: "Power backup",
-    text: "Generators on site, so a summer outage never stops a study night.",
-    src: "/photos/h6/13.jpg",
-  },
-  {
-    title: "RO drinking water",
-    text: "Purified, chilled drinking water at the water station.",
-    src: "/photos/h6/23.jpg",
-  },
-  {
-    title: "SAIS registered",
-    text: "Listed on Kota's Student Accommodation Information System.",
-    src: "/photos/h5/15.jpg",
-  },
-];
 
 export default function Home() {
   const girls = hostels.filter((h) => h.gender === "girls").length;

@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gurukripa Hostel — website
 
-## Getting Started
+Next.js 16 site with a "Front desk" chat that answers only from the website's own content, captures enquiries into Postgres via Prisma, and shows them at `/admin/leads`.
 
-First, run the development server:
+## Setup
+
+Requires Node ≥ 20.19 (Prisma 7). The project pins Node 22 via Volta.
 
 ```bash
+cp .env.example .env.local      # then fill it in
+npm install                     # also runs `prisma generate`
+npm run db:deploy               # create tables in DATABASE_URL
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | What it is |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string (Neon, Supabase, Prisma Postgres, RDS…) |
+| `GROQ_API_KEY` | Groq key |
+| `GROQ_CHAT_MODEL` / `GROQ_CHAT_FALLBACK_MODEL` | Main and fallback chat models. The fallback is used when the main model is rate-limited |
+| `GROQ_EXTRACT_MODEL` | Pulls name / phone / interests out of conversations |
+| `GROQ_GUARD_MODEL` | Prompt-injection classifier (Llama Prompt Guard 2) |
+| `IP_HASH_SALT` | Long random string. Visitor IPs are stored only as salted hashes |
+| `ADMIN_PASSWORD` | Password for `/admin/leads` (username `admin`) |
+| `RL_*` (optional) | Override rate limits, see `lib/chat/rate-limit.ts` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Local DB without Docker: `npx prisma dev` prints a local Postgres URL you can use as `DATABASE_URL`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## How the chat works
 
-## Learn More
+- **Knowledge**: `lib/knowledge.ts` is generated from `lib/hostels.ts` and `lib/home-content.ts`, the same data the pages render. When you edit the site, the bot picks up the change automatically. Anything not on the site (fees, vacancies, timings…) is answered with "the warden shares that directly."
+- **Stored data**: every message (`ChatMessage`), every conversation (`ChatSession`), and a `Lead` per conversation: name, phone (normalised to +91…), parent or student, girl or boy, residences of interest, room type, coaching/exam, move-in date, and a one-line summary. The "Have the warden call you" form writes to the same `Lead`.
+- **Asking for a number**: decided in code, not by the model. It asks at most twice per conversation, never in two replies in a row, and only once the visitor shows interest (fees, visits, availability) or has asked a few questions.
+- **Languages**: English, Hinglish and Hindi are detected, and the bot replies in the same language.
 
-To learn more about Next.js, take a look at the following resources:
+## Abuse protection
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Layer | Where |
+| --- | --- |
+| Same-origin check, 4 KB body cap, 500-char message cap, Unicode/invisible-char sanitising | `lib/chat/request.ts`, `lib/chat/guard.ts` |
+| Rate limits stored in Postgres (work across instances): 8/min and 60/hour per IP, 80/day per conversation, 6 new conversations/hour per IP, 3,000 model calls/day site-wide, 5 callback forms/hour per IP | `lib/chat/rate-limit.ts` |
+| In-memory burst guard (1.2 s between messages) | same |
+| Injection filter: regex patterns first, then Meta's Prompt Guard classifier. Flagged messages never reach the model, and 3 strikes closes the conversation | `lib/chat/guard.ts` |
+| Hardened system prompt, visitor text fenced in `<<VISITOR>>` tags, history loaded server-side only (clients can't fake earlier turns) | `lib/chat/assistant.ts` |
+| Output checks: canary string and system-prompt leak detection; links rendered only for allow-listed hosts and never as raw HTML | `lib/chat/guard.ts`, `components/chat/rich-text.tsx` |
+| Honeypot field on the callback form | `app/api/leads/route.ts` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploying on Vercel
 
-## Deploy on Vercel
+Add the variables above in Project → Settings → Environment Variables. Vercel runs `npm run vercel-build`, which generates the Prisma client, applies any pending migrations to `DATABASE_URL`, then builds. Use Node 22 (Settings → Build → Node.js Version).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Scripts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm run db:migrate` (new migration in dev) · `npm run db:deploy` (apply migrations in prod) · `npm run db:studio` (browse data)
