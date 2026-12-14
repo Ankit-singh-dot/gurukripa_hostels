@@ -145,11 +145,11 @@ export function ChatWidget({ whatsapp }: { whatsapp: string }) {
         }}
         aria-expanded={open}
         aria-controls="gk-chat"
-        className={`chat-launcher group fixed bottom-5 right-[5.25rem] z-50 flex h-14 items-center gap-3 rounded-full pl-5 pr-2 text-[0.92rem] shadow-[0_18px_40px_-18px_rgba(23,20,15,.7)] transition-[background,color,transform] duration-300 sm:bottom-6 sm:right-[5.75rem] ${
+        className={`chat-launcher group fixed bottom-[5.25rem] right-5 z-50 flex h-14 items-center gap-3 rounded-full pl-5 pr-2 text-[0.92rem] max-sm:w-14 max-sm:justify-center max-sm:p-0 shadow-[0_18px_40px_-18px_rgba(23,20,15,.7)] transition-[background,color,transform] duration-300 sm:bottom-6 sm:right-[5.75rem] ${
           open ? "bg-paper text-ink ring-1 ring-line max-sm:hidden" : "bg-ink text-paper hover:-translate-y-0.5"
         }`}
       >
-        <span className="relative">{open ? "Close" : "Ask us anything"}</span>
+        <span className="relative max-sm:sr-only">{open ? "Close" : "Ask us anything"}</span>
         <span
           className={`grid h-10 w-10 place-items-center rounded-full transition-transform duration-500 ${
             open ? "rotate-45 bg-ink text-paper" : "bg-marigold text-ink group-hover:-rotate-12"
