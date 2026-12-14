@@ -8,6 +8,7 @@ import { ContactActions } from "@/components/contact-actions";
 import { Gallery } from "@/components/gallery";
 import { ParallaxLayer } from "@/components/motion";
 import { embedUrl, genderLabel, getHostel, hostels, roomInfo } from "@/lib/hostels";
+import { breadcrumbJsonLd, hostelJsonLd, jsonLdScript } from "@/lib/seo";
 
 export function generateStaticParams() {
   return hostels.map((h) => ({ slug: h.slug }));
@@ -16,10 +17,27 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/residences/[slug]">): Promise<Metadata> {
   const h = getHostel((await params).slug);
   if (!h) return {};
+  const g = genderLabel(h.gender);
+  const fullAddress = [h.streetAddress, h.locality, h.postalCode].filter(Boolean).join(", ") || h.area;
+  const description = `${h.name}${g ? ` — ${g}' hostel` : ""} in ${fullAddress}. ${h.line}`;
+  const ogImage = h.cover ?? h.photos[0]?.src;
+
   return {
     title: h.name,
-    description: `${h.name}, ${h.area}. ${h.line}`,
-    openGraph: h.cover ? { images: [h.cover] } : undefined,
+    description,
+    alternates: { canonical: `/residences/${h.slug}` },
+    openGraph: {
+      title: `${h.name} · Gurukripa Hostel, Kota`,
+      description,
+      url: `/residences/${h.slug}`,
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${h.name} · Gurukripa Hostel, Kota`,
+      description,
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
   };
 }
 
@@ -50,9 +68,18 @@ function Residence({ slug }: { slug: string }) {
   const i = hostels.indexOf(h);
   const next = hostels[(i + 1) % hostels.length];
   const g = genderLabel(h.gender);
+  const fullAddress = [h.streetAddress, h.locality, h.postalCode].filter(Boolean).join(", ");
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(hostelJsonLd(h)) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbJsonLd(h)) }}
+      />
       {/* Header */}
       <section className="mx-auto max-w-[1440px] px-4 pt-28 md:px-10 md:pt-36">
         <nav className="eyebrow flex items-center gap-2 text-ink-3">
@@ -218,6 +245,7 @@ function Residence({ slug }: { slug: string }) {
           <div className="lg:col-span-4">
             <p className="eyebrow text-ink-3">Location</p>
             <p className="mt-4 font-serif text-3xl">{h.area}</p>
+            {fullAddress && <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-2">{fullAddress}</p>}
             <a href={h.mapUrl} target="_blank" rel="noopener" className="link-u mt-4 inline-block text-ink-2">
               Open in Google Maps — read reviews ↗
             </a>

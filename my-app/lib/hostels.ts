@@ -46,6 +46,12 @@ export type Hostel = {
   line: string;
   gender: Gender | null;
   area: string;
+  /** Optional detailed address components matching Google Business Profile. */
+  streetAddress?: string;
+  locality?: string;
+  postalCode?: string;
+  phone?: string;
+  geo?: { lat: number; lng: number };
   mapUrl: string;
   /** Query used for the embedded map. */
   mapQuery: string;
@@ -207,6 +213,7 @@ export const hostels: Hostel[] = [
     line: "A full-service building — lift, reception and a large mess.",
     gender: "boys",
     area: "Kota",
+    geo: { lat: 25.1990217, lng: 75.827398 },
     mapUrl: "https://maps.app.goo.gl/FvzA4kGbJQWG9u3X9",
     mapQuery: "25.1990217,75.827398",
     rooms: [],
@@ -225,6 +232,7 @@ export const hostels: Hostel[] = [
     line: "Our newest address. Photos on the way.",
     gender: null,
     area: "Kota",
+    geo: { lat: 25.1407296, lng: 75.8449617 },
     mapUrl: "https://maps.app.goo.gl/FMn188zMEZfXbucJ8",
     mapQuery: "25.1407296,75.8449617",
     rooms: [],
