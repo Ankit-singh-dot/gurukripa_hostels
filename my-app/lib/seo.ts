@@ -60,8 +60,8 @@ export function residenceDescription(h: Hostel) {
 
 const ORG_ID = `${SITE_URL}/#organization`;
 
-function contactPoints() {
-  const tel = site.phone || (site.whatsapp ? `+${site.whatsapp}` : undefined);
+function contactPoints(h?: Hostel) {
+  const tel = h?.local.phone || site.phone || (site.whatsapp ? `+${site.whatsapp}` : undefined);
   return tel ? { telephone: tel } : {};
 }
 
@@ -116,7 +116,7 @@ export function residenceLd(h: Hostel) {
         image: h.photos.length ? h.photos.slice(0, 6).map((p) => abs(p.src)) : [abs("/photos/h7/05.jpg")],
         parentOrganization: { "@id": ORG_ID },
         hasMap: h.mapUrl,
-        ...contactPoints(),
+        ...contactPoints(h),
         address: {
           "@type": "PostalAddress",
           ...(h.local.street ? { streetAddress: h.local.street } : {}),

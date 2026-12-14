@@ -4,13 +4,15 @@ import { telHref, waHref } from "@/lib/hostels";
 export function ContactActions({
   mapUrl,
   message,
+  phone,
   tone = "light",
 }: {
   mapUrl?: string;
   message?: string;
+  phone?: string;
   tone?: "light" | "dark";
 }) {
-  const tel = telHref();
+  const tel = telHref(phone);
   const wa = waHref(message);
   const primary =
     tone === "dark" ? "bg-marigold text-ink hover:bg-marigold-soft" : "bg-ink text-paper hover:bg-ink-2";
