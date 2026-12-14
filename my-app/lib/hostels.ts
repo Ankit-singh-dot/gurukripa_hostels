@@ -9,7 +9,7 @@ export const site = {
   name: "Gurukripa Hostel",
   city: "Kota, Rajasthan",
   phone: "+91 95491 75383",
-  whatsapp: "919549175383", // digits only, with country code
+  whatsapp: "919460741455", // digits only, with country code
   email: "",
 };
 
