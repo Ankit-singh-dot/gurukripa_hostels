@@ -110,6 +110,7 @@ export function residenceLd(h: Hostel) {
         "@type": "Hostel",
         "@id": `${url}#hostel`,
         name: h.name,
+        ...(h.local.aka?.length ? { alternateName: h.local.aka } : {}),
         url,
         description: residenceDescription(h),
         image: h.photos.length ? h.photos.slice(0, 6).map((p) => abs(p.src)) : [abs("/photos/h7/05.jpg")],
