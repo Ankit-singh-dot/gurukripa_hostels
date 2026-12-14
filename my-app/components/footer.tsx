@@ -20,6 +20,11 @@ export function Footer() {
           <div className="md:col-span-4">
             <p className="eyebrow text-marigold">Residences</p>
             <ul className="mt-5 space-y-2.5 text-[0.95rem] text-paper/70">
+              <li>
+                <Link href="/hostel-near-allen-kota" className="link-u text-paper hover:text-marigold">
+                  Hostel near Allen Kota
+                </Link>
+              </li>
               {hostels.map((h) => (
                 <li key={h.slug}>
                   <Link href={`/residences/${h.slug}`} className="link-u hover:text-paper">

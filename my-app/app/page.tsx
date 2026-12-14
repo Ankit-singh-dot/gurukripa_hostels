@@ -289,6 +289,9 @@ export default function Home() {
               </details>
             ))}
           </div>
+          <Link href="/hostel-near-allen-kota" className="link-u mt-8 inline-block text-[1.02rem]">
+            Joining Allen? See hostels near Allen Kota →
+          </Link>
         </SectionHead>
       </section>
 
