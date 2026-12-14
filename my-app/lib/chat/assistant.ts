@@ -19,9 +19,9 @@ const INTENT_RE =
   /fee|fees|price|rent|cost|charge|kitn[aie]|kharch|vacan|availab|seat|khali|book|visit|dekhn[ae]|admission/i;
 
 /**
- * Decided in code, not by the model: ask for a number at most twice per
- * conversation, never in two replies running, and only once they've shown
- * real interest (fees, visits, availability…) or asked a few questions.
+ * Decided in code, not by the model: ask for a number right away on the first
+ * reply and at most twice per conversation (never in two replies running)
+ * until we have a phone number.
  */
 export function callbackPolicy(history: ChatTurn[], userText: string, hasPhone: boolean): CallbackPolicy {
   if (hasPhone) return "have";
@@ -30,7 +30,7 @@ export function callbackPolicy(history: ChatTurn[], userText: string, hasPhone: 
   const lastAsked = replies.length > 0 && ASK_RE.test(replies[replies.length - 1].content);
   const userTurns = history.filter((t) => t.role === "user").length + 1;
   if (asks >= 2 || lastAsked) return "dont";
-  return INTENT_RE.test(userText) || userTurns >= 3 ? "ask" : "dont";
+  return userTurns === 1 || INTENT_RE.test(userText) || userTurns >= 3 ? "ask" : "dont";
 }
 
 const HINGLISH = /\b(kya|hai|hain|hu|hoon|mai|main|mujhe|mera|meri|chahiye|kitn[aie]|kaun|kaunsa|kahan|kaise|karna|karegi|karega|sakta|sakti|sakte|beti|beta|nahi|nahin|bhi|aur|wala|wali|rahega|milega|hota|hoti|ji|bataye?i?n?|dijiye)\b/gi;
@@ -108,8 +108,8 @@ export async function reply(history: ChatTurn[], userText: string, state: Visito
   text = listify(text);
   // Belt and braces: if the model asks for a number when it shouldn't, drop that sentence.
   if (state.callback !== "ask") text = stripAsks(text) || text;
-  // Show the form only when the reply actually asks for a number.
-  return { text, askCallback: state.callback === "ask" && ASK_RE.test(text), model };
+  // Show the form whenever our policy decides this reply should ask for a number.
+  return { text, askCallback: state.callback === "ask", model };
 }
 
 /** "**A** – x. **B** – y." on one line → a "- " list, which the widget renders as a proper list. */

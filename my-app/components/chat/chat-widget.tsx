@@ -264,25 +264,25 @@ export function ChatWidget({ whatsapp }: { whatsapp: string }) {
                   </span>
                 </li>
               )}
-              {showCallback && !hasPhone && (
-                <li className="chat-in">
-                  <CallbackCard
-                    onDone={(name) => {
-                      setHasPhone(true);
-                      setShowCallback(false);
-                      setMessages((m) => [
-                        ...m,
-                        {
-                          id: uid(),
-                          role: "assistant",
-                          content: `Thank you${name ? `, ${name}` : ""}. The warden will call you shortly — usually the same day.`,
-                        },
-                      ]);
-                    }}
-                  />
-                </li>
-              )}
             </ol>
+          )}
+          {showCallback && !hasPhone && (
+            <div className={`chat-in ${empty ? "mt-6" : "mt-5"}`}>
+              <CallbackCard
+                onDone={(name) => {
+                  setHasPhone(true);
+                  setShowCallback(false);
+                  setMessages((m) => [
+                    ...m,
+                    {
+                      id: uid(),
+                      role: "assistant",
+                      content: `Thank you${name ? `, ${name}` : ""}. The warden will call you shortly — usually the same day.`,
+                    },
+                  ]);
+                }}
+              />
+            </div>
           )}
         </div>
 
@@ -314,14 +314,23 @@ export function ChatWidget({ whatsapp }: { whatsapp: string }) {
               </svg>
             </button>
           </div>
-          <div className="mt-2 flex items-center justify-between px-1 text-[0.75rem] text-ink-3">
-            {whatsapp ? (
-              <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="link-u hover:text-ink">
-                Prefer WhatsApp? ↗
-              </a>
-            ) : (
-              <span />
-            )}
+          <div className="mt-2 flex items-center justify-between gap-3 px-1 text-[0.75rem] text-ink-3">
+            <div className="flex items-center gap-3">
+              {whatsapp && (
+                <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="link-u hover:text-ink">
+                  Prefer WhatsApp? ↗
+                </a>
+              )}
+              {!hasPhone && !showCallback && (
+                <button
+                  type="button"
+                  onClick={() => setShowCallback(true)}
+                  className="link-u hover:text-ink"
+                >
+                  Request a callback
+                </button>
+              )}
+            </div>
             <span className={`tabular-nums transition-opacity ${left < 80 ? "opacity-100" : "opacity-0"}`}>{left}</span>
           </div>
         </form>
