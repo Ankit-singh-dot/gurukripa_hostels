@@ -8,7 +8,7 @@ export function Footer() {
   const wa = waHref();
   return (
     <footer className="grain relative bg-ink text-paper">
-      <div className="mx-auto max-w-[1440px] px-4 pb-10 pt-20 md:px-10 md:pt-28">
+      <div className="mx-auto max-w-[1440px] px-4 pb-28 pt-20 sm:pb-10 md:px-10 md:pt-28">
         <div className="grid gap-14 md:grid-cols-12">
           <div className="md:col-span-5">
             <Logo size={64} />
