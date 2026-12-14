@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { ContactActions } from "@/components/contact-actions";
 import { Gallery } from "@/components/gallery";
 import { ParallaxLayer } from "@/components/motion";
-import { embedUrl, genderLabel, getHostel, hostels, roomInfo } from "@/lib/hostels";
+import { embedUrl, genderLabel, getHostel, hostels, roomInfo, site, telHref } from "@/lib/hostels";
 import { KEYWORDS, ldJson, residenceDescription, residenceHeadline, residenceLd, residenceTitle } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -68,6 +68,8 @@ function Residence({ slug }: { slug: string }) {
   const g = genderLabel(h.gender);
 
   const address = [h.local.street, "Kota, Rajasthan", h.local.pin].filter(Boolean).join(", ");
+  const phone = h.local.phone || site.phone;
+  const tel = telHref(phone);
 
   return (
     <>
@@ -192,7 +194,11 @@ function Residence({ slug }: { slug: string }) {
               See the rooms, taste the food, meet the warden.
             </p>
             <div className="mt-8">
-              <ContactActions mapUrl={h.mapUrl} message={`Hi, I'd like to know about rooms at ${h.name}.`} />
+              <ContactActions
+                mapUrl={h.mapUrl}
+                phone={h.local.phone}
+                message={`Hi, I'd like to know about rooms at ${h.name}.`}
+              />
             </div>
           </div>
         </div>
@@ -243,6 +249,14 @@ function Residence({ slug }: { slug: string }) {
               {h.name}
               <br />
               {address}
+              {tel && (
+                <>
+                  <br />
+                  <a href={tel} className="link-u">
+                    {phone}
+                  </a>
+                </>
+              )}
             </address>
             {h.local.allen && (
               <p className="mt-3 text-ink-2">
