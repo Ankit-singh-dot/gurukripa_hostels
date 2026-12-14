@@ -323,7 +323,7 @@ export default function Home() {
                   <div className="flex items-center gap-4 py-4 transition-transform duration-500 group-hover/row:translate-x-2">
                     <span className="eyebrow w-6 text-paper/40">{String(i + 1).padStart(2, "0")}</span>
                     <Link href={`/residences/${h.slug}`} className="min-w-0 flex-1 group">
-                      <span className="block truncate font-serif text-[1.35rem] group-hover:text-marigold">
+                      <span className="block font-serif text-[1.35rem] leading-tight group-hover:text-marigold md:truncate">
                         {h.name}
                       </span>
                       <span className="eyebrow text-paper/40">
