@@ -194,13 +194,13 @@ export function Hero({ count }: { count: number }) {
                   </span>
                 </p>
                 <div
-                  className="fade-up mt-9 flex flex-wrap items-center gap-3"
+                  className="fade-up mt-9 flex flex-wrap items-center gap-2 sm:gap-3"
                   style={{ "--d": "700ms" } as CSSProperties}
                 >
                   <Magnetic>
                     <Link
                       href="#residences"
-                      className="group inline-flex items-center gap-3 rounded-full bg-marigold py-3 pl-7 pr-3 text-[0.95rem] text-ink transition-colors hover:bg-marigold-soft"
+                      className="group inline-flex items-center gap-3 rounded-full bg-marigold py-2.5 pl-5 pr-2.5 text-[0.9rem] text-ink sm:py-3 sm:pl-7 sm:pr-3 sm:text-[0.95rem] transition-colors hover:bg-marigold-soft"
                     >
                       Explore residences
                       <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-paper transition-transform duration-500 group-hover:rotate-90">
@@ -211,7 +211,7 @@ export function Hero({ count }: { count: number }) {
                   <Magnetic>
                     <Link
                       href="#visit"
-                      className="inline-flex rounded-full border border-paper/35 px-7 py-[1.15rem] text-[0.95rem] text-paper backdrop-blur-sm transition-colors hover:border-paper hover:bg-paper/10"
+                      className="inline-flex rounded-full border border-paper/35 px-5 py-[0.95rem] text-[0.9rem] text-paper sm:px-7 sm:py-[1.15rem] sm:text-[0.95rem] backdrop-blur-sm transition-colors hover:border-paper hover:bg-paper/10"
                     >
                       Book a visit
                     </Link>
