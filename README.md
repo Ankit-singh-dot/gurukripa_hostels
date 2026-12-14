@@ -3,3 +3,4 @@
 
 3 removing smaller_screen_horizontal_slinding_issue
 adding_domin_integration 
+Add verified Google Maps addresses, coordinates, and phone numbers
