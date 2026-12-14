@@ -9,7 +9,8 @@ import { RoomSelector } from "@/components/room-selector";
 import { HoverRevealList } from "@/components/hover-reveal-list";
 import { MaskedWord } from "@/components/masked-word";
 import { genderLabel, hostels } from "@/lib/hostels";
-import { care, included, life, mess } from "@/lib/home-content";
+import { care, faqs, included, life, mess } from "@/lib/home-content";
+import { faqLd, ldJson } from "@/lib/seo";
 
 function Shot({
   src,
@@ -270,13 +271,34 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ───────────── FAQ (visible + sent to Google) ───────────── */}
+      <section id="faq" className="mx-auto max-w-[1440px] px-4 py-24 md:px-10 md:py-36">
+        <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(faqLd(faqs))} />
+        <SectionHead n="07" label="Questions">
+          <h2 className="h2">
+            Hostel in Kota near Allen — <span className="serif-i">your questions.</span>
+          </h2>
+          <div className="mt-12 border-b border-line">
+            {faqs.map((f) => (
+              <details key={f.q} className="group border-t border-line py-5">
+                <summary className="flex cursor-pointer list-none items-baseline justify-between gap-6 font-serif text-[1.5rem] leading-snug">
+                  <h3>{f.q}</h3>
+                  <span className="shrink-0 text-ink-3 transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 max-w-3xl text-[1.02rem] leading-relaxed text-ink-2">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </SectionHead>
+      </section>
+
       {/* ───────────── Visit ───────────── */}
       <section id="visit" className="grain relative bg-ink text-paper">
         <div className="mx-auto max-w-[1440px] px-4 py-24 md:px-10 md:py-36">
           <div className="grid gap-14 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-6">
               <p className="eyebrow flex gap-3 text-marigold">
-                <span className="opacity-60">07</span>
+                <span className="opacity-60">08</span>
                 <span>Visit</span>
               </p>
               <h2 className="h2 mt-6">

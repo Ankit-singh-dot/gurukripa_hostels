@@ -173,11 +173,12 @@ export function Hero({ count }: { count: number }) {
 
             <div className="grid items-end gap-10 lg:grid-cols-12">
               <div className="lg:col-span-8">
-                <p className="eyebrow fade-up mb-6 inline-flex items-center gap-3 rounded-full bg-ink/40 px-3.5 py-2 text-paper/85 backdrop-blur-md">
+                <h1 className="eyebrow fade-up mb-6 inline-flex items-center gap-3 rounded-full bg-ink/40 px-3.5 py-2 text-paper/85 backdrop-blur-md">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-marigold" />
-                  {count} residences for girls &amp; boys
-                </p>
-                <h1 className="display" aria-label="Kota is for hard work. Home is for everything else.">
+                  Boys &amp; girls hostel in Kota near Allen · {count} residences
+                </h1>
+                <p className="display">
+                  <span className="sr-only">Kota is for hard work. Home is for everything else.</span>
                   <span aria-hidden>
                     <span className="line-mask" style={{ "--i": 0 } as CSSProperties}>
                       <span>Kota is for hard work.</span>
@@ -191,7 +192,7 @@ export function Hero({ count }: { count: number }) {
                       <span>everything else.</span>
                     </span>
                   </span>
-                </h1>
+                </p>
                 <div
                   className="fade-up mt-9 flex flex-wrap items-center gap-3"
                   style={{ "--d": "700ms" } as CSSProperties}
