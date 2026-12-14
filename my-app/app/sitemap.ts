@@ -1,34 +1,16 @@
 import type { MetadataRoute } from "next";
 import { hostels } from "@/lib/hostels";
-import { absUrl, SITE_URL } from "@/lib/seo";
-
-const LAST_MODIFIED = "2026-12-14";
+import { abs } from "@/lib/seo";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const residenceEntries: MetadataRoute.Sitemap = hostels.map((h) => {
-    const imgs = h.photos.length
-      ? h.photos.slice(0, 6).map((p) => absUrl(p.src))
-      : h.cover
-        ? [absUrl(h.cover)]
-        : undefined;
-
-    return {
-      url: absUrl(`/residences/${h.slug}`),
-      lastModified: LAST_MODIFIED,
-      changeFrequency: "weekly",
-      priority: 0.9,
-      ...(imgs ? { images: imgs } : {}),
-    };
-  });
-
   return [
-    {
-      url: SITE_URL,
-      lastModified: LAST_MODIFIED,
-      changeFrequency: "weekly",
-      priority: 1,
-      images: [absUrl("/photos/h7/05.jpg"), absUrl("/photos/h1/03.jpg"), absUrl("/photos/h4/13.jpg")],
-    },
-    ...residenceEntries,
+    { url: abs("/"), changeFrequency: "weekly", priority: 1, images: [abs("/photos/h7/05.jpg")] },
+    { url: abs("/hostel-near-allen-kota"), changeFrequency: "weekly", priority: 0.9, images: [abs("/photos/h1/03.jpg")] },
+    ...hostels.map((h) => ({
+      url: abs(`/residences/${h.slug}`),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+      images: h.photos.slice(0, 10).map((p) => abs(p.src)),
+    })),
   ];
 }

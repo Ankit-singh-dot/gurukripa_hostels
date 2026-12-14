@@ -8,7 +8,7 @@ import { ContactActions } from "@/components/contact-actions";
 import { Gallery } from "@/components/gallery";
 import { ParallaxLayer } from "@/components/motion";
 import { embedUrl, genderLabel, getHostel, hostels, roomInfo } from "@/lib/hostels";
-import { breadcrumbJsonLd, hostelJsonLd, jsonLdScript } from "@/lib/seo";
+import { KEYWORDS, ldJson, residenceDescription, residenceHeadline, residenceLd, residenceTitle } from "@/lib/seo";
 
 export function generateStaticParams() {
   return hostels.map((h) => ({ slug: h.slug }));
@@ -17,27 +17,25 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/residences/[slug]">): Promise<Metadata> {
   const h = getHostel((await params).slug);
   if (!h) return {};
-  const g = genderLabel(h.gender);
-  const fullAddress = [h.streetAddress, h.locality, h.postalCode].filter(Boolean).join(", ") || h.area;
-  const description = `${h.name}${g ? ` — ${g}' hostel` : ""} in ${fullAddress}. ${h.line}`;
-  const ogImage = h.cover ?? h.photos[0]?.src;
-
+  const title = residenceTitle(h);
+  const description = residenceDescription(h);
+  const path = `/residences/${h.slug}`;
+  const image = h.cover ?? "/photos/h7/05.jpg";
   return {
-    title: h.name,
+    title,
     description,
-    alternates: { canonical: `/residences/${h.slug}` },
+    keywords: [h.name, residenceHeadline(h), ...KEYWORDS.slice(0, 6)],
+    alternates: { canonical: path },
     openGraph: {
-      title: `${h.name} · Gurukripa Hostel, Kota`,
+      type: "website",
+      locale: "en_IN",
+      url: path,
+      siteName: "Gurukripa Hostel",
+      title,
       description,
-      url: `/residences/${h.slug}`,
-      ...(ogImage ? { images: [ogImage] } : {}),
+      images: [{ url: image, alt: `${h.name}, Kota` }],
     },
-    twitter: {
-      card: "summary_large_image",
-      title: `${h.name} · Gurukripa Hostel, Kota`,
-      description,
-      ...(ogImage ? { images: [ogImage] } : {}),
-    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
@@ -68,23 +66,18 @@ function Residence({ slug }: { slug: string }) {
   const i = hostels.indexOf(h);
   const next = hostels[(i + 1) % hostels.length];
   const g = genderLabel(h.gender);
-  const fullAddress = [h.streetAddress, h.locality, h.postalCode].filter(Boolean).join(", ");
+
+  const address = [h.local.street, "Kota, Rajasthan", h.local.pin].filter(Boolean).join(", ");
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdScript(hostelJsonLd(h)) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbJsonLd(h)) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(residenceLd(h))} />
+
       {/* Header */}
       <section className="mx-auto max-w-[1440px] px-4 pt-28 md:px-10 md:pt-36">
         <nav className="eyebrow flex items-center gap-2 text-ink-3">
           <Link href="/#residences" className="link-u hover:text-ink">
-            Residences
+            Hostels in Kota
           </Link>
           <span>/</span>
           <span className="text-ink">{String(i + 1).padStart(2, "0")}</span>
@@ -106,6 +99,7 @@ function Residence({ slug }: { slug: string }) {
               <span className="line-mask">
                 <span>{h.name}</span>
               </span>
+              <span className="eyebrow mt-5 block font-sans tracking-normal text-ink-2">{residenceHeadline(h)}</span>
             </h1>
           </div>
           <p className="lede fade-up lg:col-span-4 lg:pb-3" style={{ "--d": "400ms" } as React.CSSProperties}>
@@ -243,9 +237,20 @@ function Residence({ slug }: { slug: string }) {
       <section className="mx-auto max-w-[1440px] px-4 pb-24 md:px-10 md:pb-32">
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="eyebrow text-ink-3">Location</p>
+            <h2 className="eyebrow text-ink-3">Location &amp; address</h2>
             <p className="mt-4 font-serif text-3xl">{h.area}</p>
-            {fullAddress && <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-2">{fullAddress}</p>}
+            <address className="mt-3 not-italic text-ink-2">
+              {h.name}
+              <br />
+              {address}
+            </address>
+            {h.local.allen && (
+              <p className="mt-3 text-ink-2">
+                {h.local.allen.metres} m from Allen {h.local.allen.building}
+                {h.local.allen.minutes ? ` — about ${h.local.allen.minutes} min on foot` : ""}.
+              </p>
+            )}
+            {h.local.fees && <p className="mt-3 text-ink-2">Fees: {h.local.fees}</p>}
             <a href={h.mapUrl} target="_blank" rel="noopener" className="link-u mt-4 inline-block text-ink-2">
               Open in Google Maps — read reviews ↗
             </a>

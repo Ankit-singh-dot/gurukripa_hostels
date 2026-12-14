@@ -1,16 +1,10 @@
 import type { MetadataRoute } from "next";
-import { absUrl, SITE_URL } from "@/lib/seo";
+import { SITE_URL, abs } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: ["/admin/", "/api/"],
-      },
-    ],
-    sitemap: absUrl("/sitemap.xml"),
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api"] }],
+    sitemap: abs("/sitemap.xml"),
     host: SITE_URL,
   };
 }

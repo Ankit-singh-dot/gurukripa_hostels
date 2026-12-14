@@ -173,11 +173,12 @@ export function Hero({ count }: { count: number }) {
 
             <div className="grid items-end gap-10 lg:grid-cols-12">
               <div className="lg:col-span-8">
-                <p className="eyebrow fade-up mb-6 inline-flex items-center gap-3 rounded-full bg-ink/40 px-3.5 py-2 text-paper/85 backdrop-blur-md">
+                <h1 className="eyebrow fade-up mb-6 inline-flex items-center gap-3 rounded-full bg-ink/40 px-3.5 py-2 text-paper/85 backdrop-blur-md">
                   <span className="inline-block h-1.5 w-1.5 rounded-full bg-marigold" />
-                  {count} residences for girls &amp; boys
-                </p>
-                <h1 className="display" aria-label="Kota is for hard work. Home is for everything else.">
+                  Boys &amp; girls hostel in Kota near Allen · {count} residences
+                </h1>
+                <p className="display">
+                  <span className="sr-only">Kota is for hard work. Home is for everything else.</span>
                   <span aria-hidden>
                     <span className="line-mask" style={{ "--i": 0 } as CSSProperties}>
                       <span>Kota is for hard work.</span>
@@ -191,15 +192,15 @@ export function Hero({ count }: { count: number }) {
                       <span>everything else.</span>
                     </span>
                   </span>
-                </h1>
+                </p>
                 <div
-                  className="fade-up mt-9 flex flex-wrap items-center gap-3"
+                  className="fade-up mt-9 flex flex-wrap items-center gap-2 sm:gap-3"
                   style={{ "--d": "700ms" } as CSSProperties}
                 >
                   <Magnetic>
                     <Link
                       href="#residences"
-                      className="group inline-flex items-center gap-3 rounded-full bg-marigold py-3 pl-7 pr-3 text-[0.95rem] text-ink transition-colors hover:bg-marigold-soft"
+                      className="group inline-flex items-center gap-3 rounded-full bg-marigold py-2.5 pl-5 pr-2.5 text-[0.9rem] text-ink sm:py-3 sm:pl-7 sm:pr-3 sm:text-[0.95rem] transition-colors hover:bg-marigold-soft"
                     >
                       Explore residences
                       <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-paper transition-transform duration-500 group-hover:rotate-90">
@@ -210,7 +211,7 @@ export function Hero({ count }: { count: number }) {
                   <Magnetic>
                     <Link
                       href="#visit"
-                      className="inline-flex rounded-full border border-paper/35 px-7 py-[1.15rem] text-[0.95rem] text-paper backdrop-blur-sm transition-colors hover:border-paper hover:bg-paper/10"
+                      className="inline-flex rounded-full border border-paper/35 px-5 py-[0.95rem] text-[0.9rem] text-paper sm:px-7 sm:py-[1.15rem] sm:text-[0.95rem] backdrop-blur-sm transition-colors hover:border-paper hover:bg-paper/10"
                     >
                       Book a visit
                     </Link>

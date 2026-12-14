@@ -6,7 +6,7 @@ import { Footer } from "@/components/footer";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { ChatWidget } from "@/components/chat/chat-widget";
 import { site } from "@/lib/hostels";
-import { jsonLdScript, organizationJsonLd, SITE_URL, websiteJsonLd } from "@/lib/seo";
+import { HOME_DESCRIPTION, HOME_TITLE, KEYWORDS, SITE_URL, ldJson, organizationLd } from "@/lib/seo";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -20,21 +20,30 @@ const serif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Gurukripa Hostel — Girls' & Boys' Residences in Kota",
-    template: "%s · Gurukripa Hostel, Kota",
+    default: HOME_TITLE,
+    template: "%s",
   },
-  description:
-    "Eight Gurukripa residences across Kota for JEE & NEET students. Single, two-seater and three-seater rooms, an in-house mess, study halls and a rooftop garden — a second home for students.",
-  keywords: [
-    "Gurukripa Hostel Kota",
-    "Gurukripa Residency Kota",
-    "girls hostel in Kota",
-    "boys hostel in Kota",
-    "student hostel Jawahar Nagar Kota",
-    "girls hostel Parijat Colony Kota",
-    "hostel near Allen Kota",
-    "PG in Kota Rajasthan",
-  ],
+  description: HOME_DESCRIPTION,
+  keywords: KEYWORDS,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: SITE_URL }],
+  creator: site.name,
+  publisher: site.name,
+  category: "Student accommodation",
+  alternates: { canonical: "/" },
+  formatDetection: { telephone: true, address: true, email: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  // Paste the codes from Google Search Console / Bing Webmaster Tools into these env vars.
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
   // Gurukripa logo replaces the default Next.js favicon.
   // Small tab sizes use the "GR" monogram so it stays legible at 16px.
   icons: {
@@ -48,33 +57,22 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: SITE_URL,
-    siteName: "Gurukripa Hostel, Kota",
-    title: "Gurukripa Hostel — Girls' & Boys' Residences in Kota",
-    description:
-      "Eight Gurukripa residences across Kota. Single, two-seater and three-seater rooms, an in-house mess, study halls and a rooftop garden.",
-    images: [{ url: "/photos/h7/05.jpg", alt: "Rooftop garden at Gurukripa Girls' Residency — Garden House, Kota" }],
+    url: "/",
+    siteName: site.name,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [{ url: "/photos/h7/05.jpg", alt: "Rooftop garden at Gurukripa Girls' Residency, Kota" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gurukripa Hostel — Girls' & Boys' Residences in Kota",
-    description:
-      "Eight Gurukripa residences across Kota. Single, two-seater and three-seater rooms, an in-house mess, study halls and a rooftop garden.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: ["/photos/h7/05.jpg"],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+  other: {
+    "geo.region": "IN-RJ",
+    "geo.placename": "Kota, Rajasthan",
   },
-  ...(process.env.GOOGLE_SITE_VERIFICATION
-    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
-    : {}),
 };
 
 export const viewport: Viewport = { themeColor: "#f5f1ea" };
@@ -82,18 +80,11 @@ export const viewport: Viewport = { themeColor: "#f5f1ea" };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd()) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd()) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(organizationLd())} />
         <Nav />
         <main className="flex-1">{children}</main>
         <Footer />
